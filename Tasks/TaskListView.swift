@@ -2,7 +2,6 @@ import SwiftUI
 
 struct TaskListView: View {
     @Environment(TasksStore.self) private var tasksStore
-    @Environment(ActivityStore.self) private var activityStore
     @State private var sortOrder: SortOrder = .dueDate
     @State private var path: [UUID] = []
     @State private var showingNew = false
@@ -23,16 +22,18 @@ struct TaskListView: View {
     }
 
     var body: some View {
+        let openCounts = tasksStore.openCountByAssignee
         NavigationStack(path: $path) {
             List(sortedTasks) { task in
                 NavigationLink(value: task.id) {
-                    TaskRowView(task: task, onToggle: {
-                        toggle(task)
-                    })
+                    TaskRowView(
+                        openCount: task.assignee.flatMap { openCounts[$0.id] } ?? 0, task: task,
+                        onToggle: { tasksStore.toggleComplete(task) }
+                    )
                 }
                 .swipeActions(edge: .leading) {
                     Button {
-                        toggle(task)
+                        tasksStore.toggleComplete(task)
                     } label: {
                         Label(
                             task.isComplete ? "Reopen" : "Done",
@@ -49,9 +50,7 @@ struct TaskListView: View {
             }
             .navigationTitle("Tasks")
             .navigationDestination(for: UUID.self) { id in
-                if let task = tasksStore.task(id: id) {
-                    TaskDetailView(task: task)
-                }
+                TaskDetailView(taskID: id)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -90,71 +89,6 @@ struct TaskListView: View {
             .refreshable {
                 await tasksStore.refresh()
             }
-        }
-    }
-
-    private func toggle(_ task: TaskItem) {
-        tasksStore.toggleComplete(task)
-        activityStore.record(
-            author: task.assignee?.name ?? "Someone",
-            text: (task.isComplete ? "Reopened " : "Completed ") + task.title,
-            taskID: task.id
-        )
-    }
-}
-
-struct TaskRowView: View {
-    @Environment(TasksStore.self) private var tasksStore
-    let task: TaskItem
-    let onToggle: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Button(action: onToggle) {
-                Image(systemName: task.isComplete ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(task.isComplete ? .green : .secondary)
-            }
-            .buttonStyle(.plain)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(task.title)
-                    .strikethrough(task.isComplete)
-                    .foregroundStyle(task.isComplete ? .secondary : .primary)
-
-                HStack(spacing: 8) {
-                    if let dueDate = task.dueDate {
-                        Text(dueDate.formatted(date: .abbreviated, time: .omitted))
-                            .foregroundStyle(task.isOverdue ? .red : .secondary)
-                    }
-                    if let assignee = task.assignee {
-                        Text(assignee.initials)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(.quaternary, in: Capsule())
-                        Text("\(tasksStore.openTaskCount(for: assignee)) open")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .font(.caption)
-            }
-
-            Spacer()
-
-            if task.isSensitive {
-                Image(systemName: "lock.fill")
-                    .foregroundStyle(.secondary)
-            }
-
-            PriorityDot(color: UIColor(priorityColor), diameter: 12)
-        }
-        .padding(.vertical, 2)
-    }
-
-    private var priorityColor: Color {
-        switch task.priority {
-        case .low: .gray
-        case .medium: .orange
-        case .high: .red
         }
     }
 }

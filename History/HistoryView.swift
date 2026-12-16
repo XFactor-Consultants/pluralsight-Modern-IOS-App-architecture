@@ -3,7 +3,7 @@ import SwiftData
 
 struct HistoryView: View {
     @Environment(\.modelContext) private var context
-    @Environment(TasksStore.self) private var tasksStore
+    @Environment(TeamStore.self) private var team
     @State private var selectedName = "Priya Raman"
     @State private var rows: [ArchivedTask] = []
 
@@ -20,7 +20,7 @@ struct HistoryView: View {
             .navigationTitle("History")
             .toolbar {
                 Picker("Teammate", selection: $selectedName) {
-                    ForEach(tasksStore.teammates) { teammate in
+                    ForEach(team.teammates) { teammate in
                         Text(teammate.name).tag(teammate.name)
                     }
                 }
