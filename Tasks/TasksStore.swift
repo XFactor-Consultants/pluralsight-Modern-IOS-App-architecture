@@ -5,17 +5,14 @@ final class TasksStore {
     private(set) var tasks: [TaskItem]
     let teammates: [Teammate]
 
-    // A stored copy of a number we could count.
-    private(set) var openCount: Int
-
     private(set) var lastRefresh: Date?
     private(set) var refreshCount = 0
+    var onCompletionChange: ((TaskItem) -> Void)?
 
-    init() {
-        let priya = Teammate(name: "Priya Raman")
-        let marcus = Teammate(name: "Marcus Webb")
-        let dana = Teammate(name: "Dana Ortiz")
-        teammates = [priya, marcus, dana]
+    init(teammates: [Teammate]) {
+        let priya = teammates[0]
+        let marcus = teammates[1]
+        let dana = teammates[2]
 
         let day: TimeInterval = 60 * 60 * 24
         let seeded: [TaskItem] = [
@@ -75,18 +72,27 @@ final class TasksStore {
 
         let cached = Self.loadCachedTasks()
         tasks = seeded + cached
-        openCount = seeded.filter { !$0.isComplete }.count
 
         // Starts its own polling loop. Nothing owns it and nothing can stop it.
         Task { await self.pollForever() }
     }
 
     // MARK: - Queries
-
-    /// Used by every task row. Walks all tasks each time it is called.
-    func openTaskCount(for teammate: Teammate) -> Int {
-        tasks.filter { $0.assignee == teammate && !$0.isComplete }.count
+    
+    var openCount: Int {
+        tasks.filter { !$0.isComplete }.count}
+    
+    var openCountByAssignee: [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for task in tasks where !task.isComplete {
+            if let assignee = task.assignee {
+                counts[assignee.id, default: 0] += 1
+            }
+        }
+        return counts
+        
     }
+
 
     func task(id: UUID) -> TaskItem? {
         tasks.first { $0.id == id }
@@ -97,14 +103,8 @@ final class TasksStore {
     func toggleComplete(_ task: TaskItem) {
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
         tasks[index].isComplete.toggle()
-        openCount += tasks[index].isComplete ? -1 : 1
+        onCompletionChange?(tasks[index])
         Analytics.shared.track("task_toggled")
-    }
-
-    /// Added later for the detail screen.
-    func setComplete(_ id: UUID, to value: Bool) {
-        guard let index = tasks.firstIndex(where: { $0.id == id }) else { return }
-        tasks[index].isComplete = value
     }
 
     @discardableResult

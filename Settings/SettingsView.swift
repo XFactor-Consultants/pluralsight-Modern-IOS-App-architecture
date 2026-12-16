@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(TasksStore.self) private var tasksStore
+    @Environment(TeamStore.self) private var team
     @State private var showingNew = false
 
     var body: some View {
@@ -9,12 +10,12 @@ struct SettingsView: View {
             Form {
                 Section("Workspace") {
                     LabeledContent("Open Tasks", value: "\(tasksStore.openCount)")
-                    LabeledContent("Teammates", value: "\(tasksStore.teammates.count)")
+                    LabeledContent("Teammates", value: "\(team.teammates.count)")
                     LabeledContent("Sync runs", value: "\(tasksStore.refreshCount)")
                 }
 
                 Section("Team") {
-                    ForEach(tasksStore.teammates) { teammate in
+                    ForEach(team.teammates) { teammate in
                         HStack {
                             Text(teammate.initials)
                                 .font(.caption)
