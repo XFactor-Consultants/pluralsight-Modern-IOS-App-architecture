@@ -9,6 +9,7 @@
 /* Begin PBXFileReference section */
 		1A0F89EE30CA25C200135306 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 		1A38157830CAF32D00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
+		1A38171830D34A3A00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 		1AE85B1930CA07CA0097199B /* TaskFlow-modern-ios-app-architecture.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TaskFlow-modern-ios-app-architecture.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1AE85B8930CA09650097199B /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -38,6 +39,11 @@
 			sourceTree = "<group>";
 		};
 		1A38157930CAF32D00B17A32 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A38171930D34A3A00B17A32 /* Products */ = {
 			isa = PBXGroup;
 			name = Products;
 			sourceTree = "<group>";
@@ -127,6 +133,10 @@
 				{
 					ProductGroup = 1A0F89EF30CA25C200135306 /* Products */;
 					ProjectRef = 1A0F89EE30CA25C200135306 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
+				},
+				{
+					ProductGroup = 1A38171930D34A3A00B17A32 /* Products */;
+					ProjectRef = 1A38171830D34A3A00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
 				},
 			);
 			projectRoot = "";

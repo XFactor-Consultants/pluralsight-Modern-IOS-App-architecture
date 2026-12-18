@@ -75,10 +75,10 @@ struct TaskListView: View {
             .sheet(isPresented: $showingNew) {
                 NewTaskView()
             }
-            .onAppear {
+            .task {
                 // Refresh when the list appears, if the data is more than a minute old.
                 if Date.now.timeIntervalSince(tasksStore.lastRefresh ?? .distantPast) > 60 {
-                    Task { await tasksStore.refresh() }
+                    await tasksStore.refresh()
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: .showTask)) { note in
@@ -91,4 +91,10 @@ struct TaskListView: View {
             }
         }
     }
+}
+#Preview {
+    let team = TeamStore()
+    TaskListView()
+        .environment(TasksStore(teammates: team.teammates, api: StubTaskFetcher(), analytics: Analytics()))
+        .environment(ActivityStore())
 }
