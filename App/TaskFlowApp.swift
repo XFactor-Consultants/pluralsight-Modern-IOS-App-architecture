@@ -6,11 +6,15 @@ struct TaskFlowApp: App {
     @State private var team: TeamStore
     @State private var tasksStore: TasksStore
     @State private var activityStore: ActivityStore
+    @State private var analytics: Analytics
+    @State private var reminders: ReminderScheduler
     private let container: ModelContainer
 
     init() {
         let team = TeamStore()
-        let tasksStore = TasksStore(teammates: team.teammates)
+        let analytics = Analytics()
+        let reminders = ReminderScheduler()
+        let tasksStore = TasksStore(teammates: team.teammates, api: APIClient(), analytics: analytics)
         let activityStore = ActivityStore()
 
         tasksStore.onCompletionChange = { task in
@@ -24,6 +28,8 @@ struct TaskFlowApp: App {
         _team = State(initialValue: team)
         _tasksStore = State(initialValue: tasksStore)
         _activityStore = State(initialValue: activityStore)
+        _analytics = State(initialValue: analytics)
+        _reminders = State(initialValue: reminders)
 
         let container = try! ModelContainer(for: ArchivedTask.self)
         ArchiveSeeder.seedIfNeeded(in: container.mainContext)
@@ -36,6 +42,8 @@ struct TaskFlowApp: App {
                 .environment(team)
                 .environment(tasksStore)
                 .environment(activityStore)
+                .environment(\.analytics, analytics)
+                .environment(\.reminders, reminders)
         }
         .modelContainer(container)
     }

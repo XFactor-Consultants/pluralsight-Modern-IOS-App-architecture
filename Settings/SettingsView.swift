@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(TasksStore.self) private var tasksStore
+    @Environment(\.reminders) private var reminders
     @Environment(TeamStore.self) private var team
     @State private var showingNew = false
 
@@ -31,7 +32,7 @@ struct SettingsView: View {
                         showingNew = true
                     }
                     Button("Clear Reminders") {
-                        ReminderScheduler().cancelAll()
+                        reminders.cancelAll()
                     }
                 }
 

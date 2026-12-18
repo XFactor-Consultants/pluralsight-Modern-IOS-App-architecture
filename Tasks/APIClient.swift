@@ -1,8 +1,7 @@
 import Foundation
 
 /// Stands in for a real network client.
-final class APIClient {
-    static let shared = APIClient()
+actor APIClient {
 
     func fetchTasks() async throws -> [RemoteTaskDTO] {
         try await Task.sleep(for: .milliseconds(600))

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct TaskDetailView: View {
     @Environment(TasksStore.self) private var tasksStore
+    @Environment(\.analytics) private var analytics
+    @Environment(\.reminders) private var reminders
     @State private var reminderMessage: String?
     let taskID: UUID
 
@@ -47,7 +49,8 @@ struct TaskDetailView: View {
                         tasksStore.toggleComplete(task)
                     }
                     Button("Remind Me at Due Date") {
-                        ReminderScheduler().schedule(for: task) { code in
+                        Task {
+                            let code = await reminders.schedule(for: task)
                             reminderMessage = code == 0 ? "Reminder set" : "Could not set reminder"
                         }
                     }
@@ -61,7 +64,7 @@ struct TaskDetailView: View {
             .navigationTitle("Task")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
-                Analytics.shared.track("detail_opened")
+                analytics.track("detail_opened")
             }
             .toolbar {
                 ShareLink(item: task.shareSummary) {

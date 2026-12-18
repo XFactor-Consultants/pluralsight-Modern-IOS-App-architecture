@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @State private var selection = "tasks"
+    @Environment(TasksStore.self) private var tasksStore
 
     var body: some View {
         TabView(selection: $selection) {
@@ -20,6 +21,9 @@ struct RootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .showTask)) { _ in
             selection = "tasks"
+        }
+        .task {
+            await tasksStore.poll()
         }
     }
 }

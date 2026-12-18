@@ -3,13 +3,17 @@ import SwiftUI
 @Observable
 final class TasksStore {
     private(set) var tasks: [TaskItem]
-    let teammates: [Teammate]
 
     private(set) var lastRefresh: Date?
     private(set) var refreshCount = 0
+    private var isRefreshing = false
     var onCompletionChange: ((TaskItem) -> Void)?
+    private let api: any TaskFetching
+    private let analytics: Analytics
 
-    init(teammates: [Teammate]) {
+    init(teammates: [Teammate], api: any TaskFetching, analytics: Analytics) {
+        self.api = api
+        self.analytics = analytics
         let priya = teammates[0]
         let marcus = teammates[1]
         let dana = teammates[2]
@@ -72,16 +76,14 @@ final class TasksStore {
 
         let cached = Self.loadCachedTasks()
         tasks = seeded + cached
-
-        // Starts its own polling loop. Nothing owns it and nothing can stop it.
-        Task { await self.pollForever() }
     }
 
     // MARK: - Queries
-    
+
     var openCount: Int {
-        tasks.filter { !$0.isComplete }.count}
-    
+        tasks.filter { !$0.isComplete }.count
+    }
+
     var openCountByAssignee: [UUID: Int] {
         var counts: [UUID: Int] = [:]
         for task in tasks where !task.isComplete {
@@ -90,9 +92,7 @@ final class TasksStore {
             }
         }
         return counts
-        
     }
-
 
     func task(id: UUID) -> TaskItem? {
         tasks.first { $0.id == id }
@@ -104,7 +104,7 @@ final class TasksStore {
         guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
         tasks[index].isComplete.toggle()
         onCompletionChange?(tasks[index])
-        Analytics.shared.track("task_toggled")
+        analytics.track("task_toggled")
     }
 
     @discardableResult
@@ -117,19 +117,29 @@ final class TasksStore {
     // MARK: - Remote data
 
     func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
         refreshCount += 1
-        let remote = (try? await APIClient.shared.fetchTasks()) ?? []
+        let remote: [RemoteTaskDTO]
+        do {
+            remote = try await api.fetchTasks()
+        } catch {
+            return
+            
+        }
         for dto in remote where task(id: dto.id) == nil {
             tasks.append(TaskItem(id: dto.id, title: dto.title, isComplete: dto.isComplete))
         }
         Self.saveCache(remote)
-        Analytics.shared.track("tasks_refreshed")
+        analytics.track("tasks_refreshed")
         lastRefresh = .now
     }
 
-    private func pollForever() async {
-        while true {
+    func poll() async {
+        while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { break }
             await refresh()
         }
     }
