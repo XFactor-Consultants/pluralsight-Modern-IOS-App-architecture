@@ -1,4 +1,5 @@
 import SwiftUI
+import TaskFlowCore
 
 struct TaskRowView: View {
     let openCount: Int

@@ -6,10 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1ABAA87830D5D32700314F0A /* TaskFlowCore in Frameworks */ = {isa = PBXBuildFile; productRef = 1ABAA87730D5D32700314F0A /* TaskFlowCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		1A0F89EE30CA25C200135306 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 		1A38157830CAF32D00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 		1A38171830D34A3A00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
+		1A38179F30D4D92800B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
+		1A3817E430D5C8C500B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
+		1A38180330D5CCA600B17A32 /* TaskFlowCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = TaskFlowCore; sourceTree = "<group>"; };
+		1ABAA87330D5D29F00314F0A /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 		1AE85B1930CA07CA0097199B /* TaskFlow-modern-ios-app-architecture.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "TaskFlow-modern-ios-app-architecture.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		1AE85B8930CA09650097199B /* TaskFlow-modern-ios-app-architecture.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = "TaskFlow-modern-ios-app-architecture.xcodeproj"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -27,6 +35,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1ABAA87830D5D32700314F0A /* TaskFlowCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -48,10 +57,34 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		1A3817A030D4D92800B17A32 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1A3817E530D5C8C500B17A32 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1ABAA87430D5D29F00314F0A /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		1ABAA87630D5D32700314F0A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		1AE85B1030CA07CA0097199B = {
 			isa = PBXGroup;
 			children = (
+				1A38180330D5CCA600B17A32 /* TaskFlowCore */,
 				1AE85B1B30CA07CA0097199B /* TaskFlow-modern-ios-app-architecture */,
+				1ABAA87630D5D32700314F0A /* Frameworks */,
 				1AE85B1A30CA07CA0097199B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -89,6 +122,7 @@
 			);
 			name = "TaskFlow-modern-ios-app-architecture";
 			packageProductDependencies = (
+				1ABAA87730D5D32700314F0A /* TaskFlowCore */,
 			);
 			productName = "TaskFlow-modern-ios-app-architecture";
 			productReference = 1AE85B1930CA07CA0097199B /* TaskFlow-modern-ios-app-architecture.app */;
@@ -123,8 +157,24 @@
 			projectDirPath = "";
 			projectReferences = (
 				{
+					ProductGroup = 1A38171930D34A3A00B17A32 /* Products */;
+					ProjectRef = 1A38171830D34A3A00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
+				},
+				{
+					ProductGroup = 1ABAA87430D5D29F00314F0A /* Products */;
+					ProjectRef = 1ABAA87330D5D29F00314F0A /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
+				},
+				{
 					ProductGroup = 1A38157930CAF32D00B17A32 /* Products */;
 					ProjectRef = 1A38157830CAF32D00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
+				},
+				{
+					ProductGroup = 1A3817A030D4D92800B17A32 /* Products */;
+					ProjectRef = 1A38179F30D4D92800B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
+				},
+				{
+					ProductGroup = 1A3817E530D5C8C500B17A32 /* Products */;
+					ProjectRef = 1A3817E430D5C8C500B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
 				},
 				{
 					ProductGroup = 1AE85B8A30CA09650097199B /* Products */;
@@ -133,10 +183,6 @@
 				{
 					ProductGroup = 1A0F89EF30CA25C200135306 /* Products */;
 					ProjectRef = 1A0F89EE30CA25C200135306 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
-				},
-				{
-					ProductGroup = 1A38171930D34A3A00B17A32 /* Products */;
-					ProjectRef = 1A38171830D34A3A00B17A32 /* TaskFlow-modern-ios-app-architecture.xcodeproj */;
 				},
 			);
 			projectRoot = "";
@@ -372,6 +418,13 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1ABAA87730D5D32700314F0A /* TaskFlowCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TaskFlowCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1AE85B1130CA07CA0097199B /* Project object */;
 }
