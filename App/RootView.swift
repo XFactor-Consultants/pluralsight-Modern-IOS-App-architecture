@@ -1,26 +1,33 @@
 import SwiftUI
 
 struct RootView: View {
-    @State private var selection = "tasks"
     @Environment(TasksStore.self) private var tasksStore
-
+    
+    @Environment(AppRouter.self) private var router
+    
     var body: some View {
-        TabView(selection: $selection) {
-            Tab("Tasks", systemImage: "checklist", value: "tasks") {
+        @Bindable var router = router
+        
+        TabView(selection: $router.selectedTab) {
+            Tab("Tasks", systemImage: "checklist", value: AppTab.tasks) {
                 TaskListView()
             }
-            Tab("Activity", systemImage: "bolt", value: "activity") {
+            Tab("Activity", systemImage: "bolt", value: AppTab.activity) {
                 ActivityView()
             }
-            Tab("History", systemImage: "clock", value: "history") {
+            Tab("History", systemImage: "clock", value: AppTab.history) {
                 HistoryView()
             }
-            Tab("Settings", systemImage: "gear", value: "settings") {
+            Tab("Settings", systemImage: "gear", value: AppTab.settings) {
                 SettingsView()
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .showTask)) { _ in
-            selection = "tasks"
+        .sheet(item: $router.sheet) { sheet in
+            
+            switch sheet {
+            case .newTask:
+                NewTaskView()
+            }
         }
         .task {
             await tasksStore.poll()

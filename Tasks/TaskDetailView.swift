@@ -1,4 +1,5 @@
 import SwiftUI
+import TaskFlowCore
 
 struct TaskDetailView: View {
     @Environment(TasksStore.self) private var tasksStore

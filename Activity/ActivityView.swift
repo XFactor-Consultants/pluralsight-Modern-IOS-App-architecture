@@ -2,13 +2,14 @@ import SwiftUI
 
 struct ActivityView: View {
     @Environment(ActivityStore.self) private var store
+    @Environment(AppRouter.self) private var router
 
     var body: some View {
         NavigationStack {
             List(store.items) { item in
                 Button {
                     if let id = item.taskID {
-                        NotificationCenter.default.post(name: .showTask, object: id)
+                        router.show(.task(id))
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {

@@ -1,10 +1,10 @@
 import SwiftUI
+import TaskFlowCore
 
 struct TaskListView: View {
     @Environment(TasksStore.self) private var tasksStore
     @State private var sortOrder: SortOrder = .dueDate
-    @State private var path: [UUID] = []
-    @State private var showingNew = false
+    @Environment(AppRouter.self) private var router
 
     enum SortOrder: String, CaseIterable, Identifiable {
         case dueDate = "Due Date"
@@ -23,9 +23,10 @@ struct TaskListView: View {
 
     var body: some View {
         let openCounts = tasksStore.openCountByAssignee
-        NavigationStack(path: $path) {
+        @Bindable var router = router
+        NavigationStack(path: $router.tasksPath) {
             List(sortedTasks) { task in
-                NavigationLink(value: task.id) {
+                NavigationLink(value: Route.task(task.id)) {
                     TaskRowView(
                         openCount: task.assignee.flatMap { openCounts[$0.id] } ?? 0, task: task,
                         onToggle: { tasksStore.toggleComplete(task) }
@@ -49,13 +50,17 @@ struct TaskListView: View {
                 }
             }
             .navigationTitle("Tasks")
-            .navigationDestination(for: UUID.self) { id in
-                TaskDetailView(taskID: id)
+            .navigationDestination(for: Route.self) { route in
+                
+                switch route {
+                case .task(let id):
+                    TaskDetailView(taskID: id)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        showingNew = true
+                        router.present(.newTask)
                     } label: {
                         Label("New Task", systemImage: "plus")
                     }
@@ -72,18 +77,10 @@ struct TaskListView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showingNew) {
-                NewTaskView()
-            }
             .task {
                 // Refresh when the list appears, if the data is more than a minute old.
                 if Date.now.timeIntervalSince(tasksStore.lastRefresh ?? .distantPast) > 60 {
                     await tasksStore.refresh()
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .showTask)) { note in
-                if let id = note.object as? UUID {
-                    path.append(id)
                 }
             }
             .refreshable {

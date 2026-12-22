@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import TaskFlowCore
 
 @main
 struct TaskFlowApp: App {
@@ -8,6 +9,8 @@ struct TaskFlowApp: App {
     @State private var activityStore: ActivityStore
     @State private var analytics: Analytics
     @State private var reminders: ReminderScheduler
+    @State private var router = AppRouter()
+    
     private let container: ModelContainer
 
     init() {
@@ -44,6 +47,7 @@ struct TaskFlowApp: App {
                 .environment(activityStore)
                 .environment(\.analytics, analytics)
                 .environment(\.reminders, reminders)
+                .environment(router)
         }
         .modelContainer(container)
     }
