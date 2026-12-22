@@ -1,20 +1,18 @@
 import SwiftUI
 import TaskFlowCore
-import TaskFlowCore
 
 @Observable
 final class TasksStore {
     private(set) var tasks: [TaskItem]
 
-    private(set) var lastRefresh: Date?
     private(set) var refreshCount = 0
     private var isRefreshing = false
     var onCompletionChange: ((TaskItem) -> Void)?
-    private let api: any TaskFetching
+    private let repository: TaskRepository
     private let analytics: Analytics
 
-    init(teammates: [Teammate], api: any TaskFetching, analytics: Analytics) {
-        self.api = api
+    init(teammates: [Teammate], repository: TaskRepository, analytics: Analytics) {
+        self.repository = repository
         self.analytics = analytics
         let priya = teammates[0]
         let marcus = teammates[1]
@@ -76,7 +74,7 @@ final class TasksStore {
             )
         ]
 
-        let cached = Self.loadCachedTasks()
+        let cached = repository.cachedTasks()
         tasks = seeded + cached
     }
 
@@ -118,24 +116,23 @@ final class TasksStore {
 
     // MARK: - Remote data
 
-    func refresh() async {
+    func refresh(force: Bool = false) async {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        refreshCount += 1
-        let remote: [RemoteTaskDTO]
+
+        let remote: [TaskItem]
         do {
-            remote = try await api.fetchTasks()
+            guard let fetched = try await repository.refreshedTasks(force: force) else { return }
+            remote = fetched
         } catch {
             return
-            
         }
-        for dto in remote where task(id: dto.id) == nil {
-            tasks.append(TaskItem(id: dto.id, title: dto.title, isComplete: dto.isComplete))
+        refreshCount += 1
+        for item in remote where task(id: item.id) == nil {
+            tasks.append(item)
         }
-        Self.saveCache(remote)
         analytics.track("tasks_refreshed")
-        lastRefresh = .now
     }
 
     func poll() async {
@@ -144,19 +141,5 @@ final class TasksStore {
             guard !Task.isCancelled else { break }
             await refresh()
         }
-    }
-
-    // MARK: - Local cache
-
-    private static let cacheKey = "cachedRemoteTasks"
-
-    private static func loadCachedTasks() -> [TaskItem] {
-        guard let data = UserDefaults.standard.data(forKey: cacheKey),
-              let dtos = try? JSONDecoder().decode([RemoteTaskDTO].self, from: data) else { return [] }
-        return dtos.map { TaskItem(id: $0.id, title: $0.title, isComplete: $0.isComplete) }
-    }
-
-    private static func saveCache(_ dtos: [RemoteTaskDTO]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(dtos), forKey: cacheKey)
     }
 }
