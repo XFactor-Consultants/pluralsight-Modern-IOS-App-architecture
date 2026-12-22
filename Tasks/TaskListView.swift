@@ -28,7 +28,8 @@ struct TaskListView: View {
             List(sortedTasks) { task in
                 NavigationLink(value: Route.task(task.id)) {
                     TaskRowView(
-                        openCount: task.assignee.flatMap { openCounts[$0.id] } ?? 0, task: task,
+                        openCount: task.assignee.flatMap { openCounts[$0.id] } ?? 0,
+                        task: task,
                         onToggle: { tasksStore.toggleComplete(task) }
                     )
                 }
@@ -51,7 +52,6 @@ struct TaskListView: View {
             }
             .navigationTitle("Tasks")
             .navigationDestination(for: Route.self) { route in
-                
                 switch route {
                 case .task(let id):
                     TaskDetailView(taskID: id)
@@ -78,20 +78,20 @@ struct TaskListView: View {
                 }
             }
             .task {
-                // Refresh when the list appears, if the data is more than a minute old.
-                if Date.now.timeIntervalSince(tasksStore.lastRefresh ?? .distantPast) > 60 {
-                    await tasksStore.refresh()
-                }
+                await tasksStore.refresh()
             }
             .refreshable {
-                await tasksStore.refresh()
+                await tasksStore.refresh(force: true) 
             }
         }
     }
 }
+
 #Preview {
     let team = TeamStore()
     TaskListView()
-        .environment(TasksStore(teammates: team.teammates, api: StubTaskFetcher(), analytics: Analytics()))
+        // Off-camera edit (Module 4, Clip 1): the store now takes a repository, built here on the stub fetcher.
+        .environment(TasksStore(teammates: team.teammates, repository: TaskRepository(remote: StubTaskFetcher()), analytics: Analytics()))
         .environment(ActivityStore())
+        .environment(AppRouter())
 }
